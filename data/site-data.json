@@ -5446,6 +5446,15 @@
       "body": "<p>On 10 November 2026 at Enlit Europe in Vienna, LoRa Alliance reported that meters account for more than 30 million of the 150 million connected LoRaWAN devices worldwide. That figure covers all meter types. Water led demand in the European tender data cited by the Alliance.</p>\n<p>For a utility or facility, the first step is to inspect the meter already in place. Does it have a compatible pulse output, and how many litres does one pulse represent? A site survey should also check coverage at the meter and whether the reporting interval suits the way the readings will be used.</p>\n<p><a href=\"/en/news/lorawan-water-meter-monitoring-2026\">See WillowSoft’s installation on existing water meters</a></p>",
       "content": "<p>On 10 November 2026 at Enlit Europe in Vienna, LoRa Alliance reported that meters account for more than 30 million of the 150 million connected LoRaWAN devices worldwide. That figure covers all meter types. Water led demand in the European tender data cited by the Alliance.</p>\n<p>For a utility or facility, the first step is to inspect the meter already in place. Does it have a compatible pulse output, and how many litres does one pulse represent? A site survey should also check coverage at the meter and whether the reporting interval suits the way the readings will be used.</p>\n<p><a href=\"/en/news/lorawan-water-meter-monitoring-2026\">See WillowSoft’s installation on existing water meters</a></p>",
       "sourceUrl": "https://resources.lora-alliance.org/lora-alliance-news/lorawan-smart-metering-reaches-scale-as-european-tenders-quadruple",
+      "image": "news/lorawan-smart-metering-europe-2026/cover-card.webp",
+      "images": [
+        "news/lorawan-smart-metering-europe-2026/cover-detail.webp",
+        "news/lorawan-smart-metering-europe-2026/cover.webp"
+      ],
+      "imageMeta": {
+        "width": 1600,
+        "height": 1000
+      },
       "localized": {
         "tr": {
           "category": "Sektör haberleri",
@@ -5510,6 +5519,15 @@
       "body": "<p>The OPC Foundation and LoRa Alliance announced their collaboration in April 2026 and launched the joint working group on 13 May. Its task is to map LoRaWAN concepts and device data to OPC UA so industrial software can interpret readings from wireless field devices consistently.</p>\n<p>Imagine a tank sensor posting an ultrasonic distance reading. The application calculates the fill level from the tank geometry. A shared data model could help the plant system identify that value and its unit consistently. The mapping is under development, so any deployment still needs a confirmed integration path.</p>\n<p><a href=\"/en/products/willowsonic\">Explore WillowSonic for ultrasonic tank level measurement</a></p>",
       "content": "<p>The OPC Foundation and LoRa Alliance announced their collaboration in April 2026 and launched the joint working group on 13 May. Its task is to map LoRaWAN concepts and device data to OPC UA so industrial software can interpret readings from wireless field devices consistently.</p>\n<p>Imagine a tank sensor posting an ultrasonic distance reading. The application calculates the fill level from the tank geometry. A shared data model could help the plant system identify that value and its unit consistently. The mapping is under development, so any deployment still needs a confirmed integration path.</p>\n<p><a href=\"/en/products/willowsonic\">Explore WillowSonic for ultrasonic tank level measurement</a></p>",
       "sourceUrl": "https://opcconnect.opcfoundation.org/2026/06/opc-foundation-and-lora-alliance-join-forces-to-map-lorawan-to-opc-ua/",
+      "image": "news/lorawan-opc-ua-mapping-2026/cover-card.webp",
+      "images": [
+        "news/lorawan-opc-ua-mapping-2026/cover-detail.webp",
+        "news/lorawan-opc-ua-mapping-2026/cover.webp"
+      ],
+      "imageMeta": {
+        "width": 1600,
+        "height": 1000
+      },
       "localized": {
         "tr": {
           "category": "Sektör haberleri",
@@ -5574,6 +5592,15 @@
       "body": "<p>In its June 2026 roadmap, LoRa Alliance outlined Satellite Discovery Enhancements, a planned extension for how commercially available end devices discover LoRaWAN satellite networks. In November, <a href=\"https://lacuna-space.com/satellite-smart-metering-lorawan/\">Lacuna Space</a> said its work with ZENNER included trials through 2026, with higher volumes planned for 2027.</p>\n<p>For a remote reservoir or farm, ask how often readings must arrive and whether the antenna has an unobstructed view of the sky. Confirm device compatibility, service availability at the installation site and expected delivery intervals with the operator before committing to a deployment.</p>\n<p><a href=\"/en/lorawan-sensors\">Compare WillowSoft LoRaWAN sensors for field monitoring</a></p>",
       "content": "<p>In its June 2026 roadmap, LoRa Alliance outlined Satellite Discovery Enhancements, a planned extension for how commercially available end devices discover LoRaWAN satellite networks. In November, <a href=\"https://lacuna-space.com/satellite-smart-metering-lorawan/\">Lacuna Space</a> said its work with ZENNER included trials through 2026, with higher volumes planned for 2027.</p>\n<p>For a remote reservoir or farm, ask how often readings must arrive and whether the antenna has an unobstructed view of the sky. Confirm device compatibility, service availability at the installation site and expected delivery intervals with the operator before committing to a deployment.</p>\n<p><a href=\"/en/lorawan-sensors\">Compare WillowSoft LoRaWAN sensors for field monitoring</a></p>",
       "sourceUrl": "https://lora-alliance.org/lorawan-news/lora-alliance-unveils-3-year-roadmap-for-scaling-lorawan-globally/",
+      "image": "news/lorawan-satellite-discovery-2026/cover-card.webp",
+      "images": [
+        "news/lorawan-satellite-discovery-2026/cover-detail.webp",
+        "news/lorawan-satellite-discovery-2026/cover.webp"
+      ],
+      "imageMeta": {
+        "width": 1600,
+        "height": 1000
+      },
       "localized": {
         "tr": {
           "category": "Sektör haberleri",
