@@ -1110,7 +1110,7 @@ const relatedCopy = relatedProductsCopy[locale] || relatedProductsCopy.en;
           {useCase && <p class="ws-lead">{useCase}</p>}
           <div class="ws-specs-card">
             <div class="ws-specs-header">
-              <h3 class="ws-specs-h3">{getT("specifications")}</h3>
+              <h2 class="ws-specs-h3">{getT("specifications")}</h2>
               <div class="ws-specs-iconbox">
                 <Fragment set:html={ICONS.mount} />
               </div>
@@ -1185,7 +1185,7 @@ const relatedCopy = relatedProductsCopy[locale] || relatedProductsCopy.en;
               <span class="ws-side-card-icon">
                 <Fragment set:html={ICONS.star || ICONS.check} />
               </span>
-              <h3>{getT("keyFeatures")}</h3>
+              <h2>{getT("keyFeatures")}</h2>
             </div>
             {keyFeatures.length > 0 ? (
               <ul class="ws-icon-list">
@@ -1209,7 +1209,7 @@ const relatedCopy = relatedProductsCopy[locale] || relatedProductsCopy.en;
                 <span class="ws-side-card-icon">
                   <Fragment set:html={ICONS.activity || ICONS.check} />
                 </span>
-                <h3>{getT("reportedParameters")}</h3>
+                <h2>{getT("reportedParameters")}</h2>
               </div>
               <ul class="ws-parameter-list">
                 {reportedParameterCards.map((x) => (
@@ -2104,7 +2104,7 @@ const relatedCopy = relatedProductsCopy[locale] || relatedProductsCopy.en;
     gap: 12px;
     margin-bottom: 16px;
   }
-  .ws-side-card-heading h3 {
+  .ws-side-card-heading :is(h2, h3) {
     font-family: var(--font-display);
     font-size: 1.18rem;
     line-height: 1.2;

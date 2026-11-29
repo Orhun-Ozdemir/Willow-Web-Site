@@ -8,6 +8,94 @@ export const prerender = false;
 
 const locale = resolveLocale(Astro.params.locale, Astro.url.pathname);
 const copy = GUIDE_INDEX_COPY[locale];
+
+// "How to use these guides" — gives the index real body copy (it was the only
+// sub-200-word page in some locales) and links the guides to the sensor range,
+// the glossary and the project brief. Step order matches STEP_PATHS.
+const STEP_PATHS = ["/lorawan-sensors", "/glossary", "/start-project"] as const;
+const HOW_TO_USE: Record<typeof locale, { eyebrow: string; title: string; body: string; steps: [string, string][] }> = {
+  en: {
+    eyebrow: "Reading path",
+    title: "How to use these guides",
+    body: "Each guide documents one engineering decision — sensor type, radio plan, battery budget or system integration — in the order a LoRaWAN project usually meets them. Read them before a pilot, then share the relevant one with whoever signs off the deployment, so the assumptions behind a device choice are written down rather than remembered.",
+    steps: [
+      ["Shortlist devices", "Compare measured quantities, enclosures and battery life across the LoRaWAN sensor range."],
+      ["Check the vocabulary", "Look up the LoRaWAN and IoT terms used in these guides in the glossary."],
+      ["Plan a pilot", "Send your site conditions and integration target; we turn them into a discovery plan."],
+    ],
+  },
+  tr: {
+    eyebrow: "Okuma sırası",
+    title: "Bu rehberler nasıl kullanılır?",
+    body: "Her rehber, bir LoRaWAN projesinin genellikle karşılaştığı sırayla tek bir mühendislik kararını belgeler: sensör tipi, radyo planı, pil bütçesi veya sistem entegrasyonu. Bir pilot öncesinde okuyun, ardından ilgili rehberi kurulumu onaylayacak kişiyle paylaşın; böylece bir cihaz seçiminin arkasındaki varsayımlar hatırlanmak yerine yazılı kalır.",
+    steps: [
+      ["Cihazları daraltın", "LoRaWAN sensör ailesinde ölçülen büyüklükleri, muhafazaları ve pil ömrünü karşılaştırın."],
+      ["Terimleri kontrol edin", "Rehberlerde geçen LoRaWAN ve IoT terimlerini sözlükte bulun."],
+      ["Pilotu planlayın", "Saha koşullarınızı ve entegrasyon hedefinizi iletin; bunları bir keşif planına dönüştürelim."],
+    ],
+  },
+  de: {
+    eyebrow: "Lesepfad",
+    title: "So nutzen Sie diese Leitfäden",
+    body: "Jeder Leitfaden dokumentiert eine technische Entscheidung – Sensortyp, Funkplanung, Batteriebudget oder Systemintegration – in der Reihenfolge, in der sie in einem LoRaWAN-Projekt meist anfällt. Lesen Sie ihn vor einem Pilotprojekt und teilen Sie den passenden Leitfaden mit der Person, die den Rollout freigibt. So bleiben die Annahmen hinter einer Geräteauswahl schriftlich festgehalten statt nur im Gedächtnis.",
+    steps: [
+      ["Geräte vorauswählen", "Vergleichen Sie Messgrößen, Gehäuse und Batterielaufzeit im LoRaWAN-Sensorsortiment."],
+      ["Begriffe nachschlagen", "Finden Sie die in den Leitfäden verwendeten LoRaWAN- und IoT-Begriffe im Glossar."],
+      ["Pilot planen", "Schicken Sie uns Standortbedingungen und Integrationsziel; wir machen daraus einen Discovery-Plan."],
+    ],
+  },
+  fr: {
+    eyebrow: "Parcours de lecture",
+    title: "Comment utiliser ces guides",
+    body: "Chaque guide documente une décision d’ingénierie — type de capteur, plan radio, budget batterie ou intégration système — dans l’ordre où un projet LoRaWAN la rencontre généralement. Lisez-le avant un pilote, puis partagez le guide pertinent avec la personne qui valide le déploiement : les hypothèses derrière le choix d’un appareil restent ainsi écrites plutôt que mémorisées.",
+    steps: [
+      ["Présélectionner les appareils", "Comparez grandeurs mesurées, boîtiers et autonomie dans la gamme de capteurs LoRaWAN."],
+      ["Vérifier le vocabulaire", "Retrouvez dans le glossaire les termes LoRaWAN et IoT employés dans les guides."],
+      ["Planifier un pilote", "Envoyez-nous les conditions du site et votre cible d’intégration ; nous en faisons un plan de discovery."],
+    ],
+  },
+  es: {
+    eyebrow: "Ruta de lectura",
+    title: "Cómo usar estas guías",
+    body: "Cada guía documenta una decisión de ingeniería —tipo de sensor, plan de radio, presupuesto de batería o integración del sistema— en el orden en que suele aparecer en un proyecto LoRaWAN. Léala antes de un piloto y compártala con quien apruebe el despliegue, para que los supuestos detrás de la elección de un dispositivo queden por escrito y no solo en la memoria.",
+    steps: [
+      ["Preseleccionar dispositivos", "Compare magnitudes medidas, carcasas y autonomía de batería en la gama de sensores LoRaWAN."],
+      ["Consultar los términos", "Busque en el glosario los términos LoRaWAN e IoT que aparecen en las guías."],
+      ["Planificar un piloto", "Envíenos las condiciones del sitio y el objetivo de integración; los convertimos en un plan de discovery."],
+    ],
+  },
+  it: {
+    eyebrow: "Percorso di lettura",
+    title: "Come usare queste guide",
+    body: "Ogni guida documenta una decisione di ingegneria — tipo di sensore, piano radio, budget della batteria o integrazione di sistema — nell’ordine in cui di solito si presenta in un progetto LoRaWAN. Leggetela prima di un pilota e condividete quella pertinente con chi approva l’installazione: così le ipotesi alla base della scelta di un dispositivo restano scritte, non affidate alla memoria.",
+    steps: [
+      ["Selezionare i dispositivi", "Confrontate grandezze misurate, involucri e durata della batteria nella gamma di sensori LoRaWAN."],
+      ["Verificare i termini", "Trovate nel glossario i termini LoRaWAN e IoT usati nelle guide."],
+      ["Pianificare un pilota", "Inviateci condizioni del sito e obiettivo di integrazione; li trasformiamo in un piano di discovery."],
+    ],
+  },
+  ar: {
+    eyebrow: "مسار القراءة",
+    title: "كيف تستخدم هذه الأدلة",
+    body: "يوثّق كل دليل قرارًا هندسيًا واحدًا — نوع المستشعر أو خطة الراديو أو ميزانية البطارية أو تكامل النظام — بالترتيب الذي يظهر به عادةً في مشروع LoRaWAN. اقرأه قبل المشروع التجريبي، ثم شارك الدليل المناسب مع الشخص الذي يعتمد النشر، حتى تبقى الافتراضات التي يقوم عليها اختيار الجهاز مكتوبة بدلًا من أن تبقى في الذاكرة.",
+    steps: [
+      ["حدّد الأجهزة المرشّحة", "قارن الكميات المقاسة والهياكل وعمر البطارية ضمن مجموعة مستشعرات LoRaWAN."],
+      ["راجع المصطلحات", "ابحث في المسرد عن مصطلحات LoRaWAN وإنترنت الأشياء المستخدمة في الأدلة."],
+      ["خطّط لمشروع تجريبي", "أرسل لنا ظروف الموقع وهدف التكامل، وسنحوّلها إلى خطة استكشاف."],
+    ],
+  },
+  ja: {
+    eyebrow: "読み進め方",
+    title: "ガイドの使い方",
+    body: "各ガイドは、センサーの種類、無線計画、電池寿命の見積もり、システム連携といった設計判断を一つずつ、LoRaWANプロジェクトで通常直面する順に記録しています。パイロットの前にお読みいただき、導入を承認する担当者と該当するガイドを共有してください。機器選定の前提が記憶ではなく文書として残ります。",
+    steps: [
+      ["機器を絞り込む", "LoRaWANセンサーのラインアップで、測定項目、筐体、電池寿命を比較できます。"],
+      ["用語を確認する", "ガイドで使われるLoRaWANとIoTの用語は用語集で確認できます。"],
+      ["パイロットを計画する", "設置環境と連携先をお知らせください。ディスカバリープランにまとめます。"],
+    ],
+  },
+};
+const howTo = HOW_TO_USE[locale];
 const canonical = `${SITE_ORIGIN}/${locale}/guides`;
 const title = fitSeoTitle(`${copy.title} | Willow Software`);
 const description = fitSeoDescription(copy.description);
@@ -61,6 +149,30 @@ const schema = {
         })}
       </div>
     </section>
+
+    <section class="guide-howto" aria-labelledby="guide-howto-title">
+      <div class="section-inner guide-howto-inner">
+        <div class="guide-howto-copy">
+          <p class="eyebrow">{howTo.eyebrow}</p>
+          <h2 id="guide-howto-title">{howTo.title}</h2>
+          <p>{howTo.body}</p>
+        </div>
+        <ol class="guide-howto-steps">
+          {howTo.steps.map(([label, text], index) => (
+            <li>
+              <a href={`/${locale}${STEP_PATHS[index]}`}>
+                <span class="guide-howto-number">{String(index + 1).padStart(2, "0")}</span>
+                <span class="guide-howto-text">
+                  <strong>{label}</strong>
+                  <span>{text}</span>
+                </span>
+                <span class="guide-howto-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   </main>
 </PageLayout>
 
@@ -80,6 +192,21 @@ const schema = {
   .guide-card h2 a:hover { color: var(--blue); }
   .guide-card p { margin: 0; color: rgba(19,27,46,.67); font-size: .9rem; line-height: 1.7; }
   .guide-link { display: flex; justify-content: space-between; margin-top: auto; padding-top: 26px; color: var(--blue); font-size: .78rem; font-weight: 850; }
+  .guide-howto { padding: 0 0 104px; }
+  .guide-howto-inner { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: start; padding-top: 64px; border-top: 1px solid rgba(19,33,117,.12); }
+  .guide-howto-copy h2 { margin: 0 0 18px; color: var(--ink); font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.05; letter-spacing: -.035em; }
+  .guide-howto-copy p:last-child { margin: 0; color: rgba(19,27,46,.67); font-size: 1rem; line-height: 1.75; }
+  .guide-howto-steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(19,33,117,.12); }
+  .guide-howto-steps li { border-bottom: 1px solid rgba(19,33,117,.12); }
+  .guide-howto-steps a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 20px; align-items: start; padding: 24px 4px; color: inherit; transition: background-color .2s ease; }
+  .guide-howto-steps a:hover { background: rgba(35,168,216,.05); }
+  .guide-howto-steps a:hover strong { color: var(--blue); }
+  .guide-howto-number { color: rgba(19,33,117,.52); font-size: .67rem; font-weight: 850; letter-spacing: .08em; padding-top: 4px; }
+  .guide-howto-text { display: grid; gap: 6px; }
+  .guide-howto-text strong { color: var(--ink); font-size: 1.05rem; line-height: 1.3; transition: color .2s ease; }
+  .guide-howto-text span { color: rgba(19,27,46,.67); font-size: .9rem; line-height: 1.65; }
+  .guide-howto-arrow { color: var(--blue); font-weight: 850; padding-top: 2px; }
+  @media (max-width: 880px) { .guide-howto-inner { grid-template-columns: 1fr; padding-top: 48px; } .guide-howto { padding-bottom: 72px; } }
   @media (max-width: 880px) { .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .guide-card:last-child { grid-column: 1 / -1; min-height: 280px; } }
   @media (max-width: 680px) { .guide-hero { padding: 116px 0 52px; } .guide-hero-inner { grid-template-columns: 1fr; gap: 24px; } .guide-hero h1 { font-size: clamp(2.7rem, 14vw, 4.4rem); } .guide-list-section { padding: 44px 0 64px; } .guide-grid { grid-template-columns: 1fr; } .guide-card, .guide-card:last-child { min-height: 270px; grid-column: auto; } .guide-card h2 { margin-top: 36px; } }
 </style>

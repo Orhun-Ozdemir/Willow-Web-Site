@@ -30,6 +30,18 @@ const PRODUCT_CUTOUT_DIMENSIONS: Record<string, ImageDimensions> = {
   "door-sensor": { width: 263, height: 420 },
   "indoor-tilt": { width: 491, height: 362 },
   "ip67-outdoor-temperature": { width: 491, height: 362 },
+  // Supabase-hosted (assets/products/lumiosafe/) — the featured, eager-loaded
+  // image on /products, so it needs dimensions to reserve its box before load.
+  "lumiosafe-white": { width: 1000, height: 1000 },
+  "lumiosafe-red": { width: 1000, height: 1000 },
+  "lumiosafe-green": { width: 1000, height: 1000 },
+  "lumiosafe-blue": { width: 1000, height: 1000 },
+  "lumiosafe-yellow": { width: 1000, height: 1000 },
+  // public/assets/lumiosafe/ light-mode shots: generic file names, so keyed with
+  // their folder to avoid matching an unrelated "cyan.webp" elsewhere.
+  "lumiosafe/white-light": { width: 500, height: 500 },
+  "lumiosafe/cyan": { width: 500, height: 500 },
+  "lumiosafe/magenta": { width: 500, height: 500 },
   "modbus-bridge": { width: 819, height: 1024 },
   "panic-button": { width: 326, height: 400 },
   "soil-moisture": { width: 373, height: 375 },
@@ -60,7 +72,16 @@ const fileName = (src: string) => src.split("?")[0].split("/").pop() || "";
 
 export function productCutoutDimensions(src: string): ImageDimensions | undefined {
   const base = fileName(src).replace(/\.320\.webp$/i, "").replace(/\.(?:png|webp)$/i, "");
-  return PRODUCT_CUTOUT_DIMENSIONS[base];
+  const folder = src.split("?")[0].split("/").slice(-2, -1)[0] || "";
+  return PRODUCT_CUTOUT_DIMENSIONS[`${folder}/${base}`] || PRODUCT_CUTOUT_DIMENSIONS[base];
+}
+
+// Solution "usage-only" visuals (assets/images/usage-only/{png,webp}/<name>-1200.*)
+// are all generated at 1200×780; the smaller -480/-768 variants keep that ratio.
+export function usageImageDimensions(src: string): ImageDimensions | undefined {
+  return /\/usage-only\/(?:png|webp)\/[^/?]+-1200\.(?:png|webp)(?:\?.*)?$/i.test(src)
+    ? { width: 1200, height: 780 }
+    : undefined;
 }
 
 export function clientLogoDimensions(src: string): ImageDimensions | undefined {

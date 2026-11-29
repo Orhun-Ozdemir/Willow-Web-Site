@@ -12,6 +12,7 @@ import {
   fallbackServiceLayers,
 } from "@/lib/services-page-fallbacks";
 import { accessibilityCopy } from "@/lib/accessibility-copy";
+import { clientLogoDimensions, clientLogoSrcSet, clientLogoWebpSrc } from "@/lib/image-metadata";
 
 export const prerender = false;
 
@@ -225,11 +226,26 @@ const faqLead = txt("faqLead") || l({ en: "Technical teams often ask the same pr
         <div class="trusted-by-row reveal">
           <p class="trusted-by-label">{getLabel("trustedByGlobal")}</p>
           <div class="trusted-by-logos" aria-label={getLabel("customerLogos")}>
-            {featuredClients.map((client: any) => (
-              <div class="trusted-logo" title={client.name}>
-                {client.logo ? <img src={resolveAsset(client.logo)} alt={client.name} loading="lazy" decoding="async" /> : <strong>{client.name}</strong>}
-              </div>
-            ))}
+            {featuredClients.map((client: any) => {
+              const logoSrc = client.logo ? resolveAsset(client.logo) : "";
+              const logoDimensions = logoSrc ? clientLogoDimensions(logoSrc) : undefined;
+              return (
+                <div class="trusted-logo" title={client.name}>
+                  {logoSrc ? (
+                    <img
+                      src={clientLogoWebpSrc(logoSrc)}
+                      srcset={clientLogoSrcSet(logoSrc)}
+                      sizes="160px"
+                      alt={client.name}
+                      width={logoDimensions?.width}
+                      height={logoDimensions?.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : <strong>{client.name}</strong>}
+                </div>
+              );
+            })}
           </div>
           <span class="trusted-by-pill">{getLabel("exportCountries")}</span>
         </div>
@@ -406,7 +422,7 @@ const faqLead = txt("faqLead") || l({ en: "Technical teams often ask the same pr
             {faqLead}
           </p>
         </div>
-        <FaqAccordion pageKey="services" faqs={content.faqs || []} locale={locale} />
+        <FaqAccordion pageKey="services" faqs={content.faqs || []} locale={locale} fallbackFaqs={servicesFallbackFaqs} />
       </div>
     </section>
 

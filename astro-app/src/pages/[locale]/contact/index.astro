@@ -98,7 +98,7 @@ const getLabel = (key: keyof typeof labels) => {
             {contactOffices.map((office) => (
               <article class="office-contact-card">
                 <span>{getLabel("contactUs")}</span>
-                <h3>{officeTitle(office.id, office.country)}</h3>
+                <h2>{officeTitle(office.id, office.country)}</h2>
                 {office.phone && (
                   <a href={telHref(office.phone)}>
                     {office.phone}

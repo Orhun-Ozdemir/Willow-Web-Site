@@ -417,7 +417,7 @@ const categoryName = (cat: string) =>
             {getLabel("faqLead")}
           </p>
         </div>
-        <FaqAccordion pageKey="solutions" faqs={content.faqs || []} locale={locale} />
+        <FaqAccordion pageKey="solutions" faqs={content.faqs || []} locale={locale} fallbackFaqs={solutionsFallbackFaqs} />
       </div>
     </section>
   </main>

@@ -10,9 +10,20 @@ interface Props {
 
 const { pageKey, faqs, locale, fallbackFaqs = [] } = Astro.props;
 
-const filteredFaqs = (faqs || [])
+// Only CMS FAQs that actually have text in this locale are rendered. Fallbacks
+// appear when none do — the same rule faqItemsForPage uses for the FAQPage
+// schema, so the visible list and the JSON-LD always describe the same Q&As.
+const renderableFaqs = (faqs || [])
   .filter((f: any) => f.page === pageKey)
-  .sort((a: any, b: any) => (a.sortOrder || 0) - (b.sortOrder || 0));
+  .sort((a: any, b: any) => (a.sortOrder || 0) - (b.sortOrder || 0))
+  .map((faq: any) => {
+    const localized = faq.localized?.[locale];
+    return {
+      q: localized?.question || (locale === "en" ? faq.question : ""),
+      a: localized?.answer || (locale === "en" ? faq.answer : ""),
+    };
+  })
+  .filter((faq) => faq.q && faq.a);
 
 const fallbackItems = fallbackFaqs.map((faq) => ({
   question: faq.question,
@@ -21,22 +32,16 @@ const fallbackItems = fallbackFaqs.map((faq) => ({
 ---
 
 <div class="faq-list reveal delay-1">
-  {filteredFaqs.map((faq: any) => {
-    const localized = faq.localized?.[locale];
-    const q = localized?.question || (locale === "en" ? faq.question : "");
-    const a = localized?.answer || (locale === "en" ? faq.answer : "");
-    if (!q || !a) return null;
-    return (
-      <details class="faq-item">
-        <summary>
-          <span class="faq-q" set:html={q} />
-          <span class="faq-toggle" aria-hidden="true"></span>
-        </summary>
-        <p set:html={a} />
-      </details>
-    );
-  })}
-  {filteredFaqs.length === 0 && fallbackItems.map((faq) => (
+  {renderableFaqs.map((faq) => (
+    <details class="faq-item">
+      <summary>
+        <span class="faq-q" set:html={faq.q} />
+        <span class="faq-toggle" aria-hidden="true"></span>
+      </summary>
+      <p set:html={faq.a} />
+    </details>
+  ))}
+  {renderableFaqs.length === 0 && fallbackItems.map((faq) => (
     <details class="faq-item">
       <summary>
         <span class="faq-q">{faq.question}</span>

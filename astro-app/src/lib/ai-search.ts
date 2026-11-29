@@ -210,7 +210,12 @@ export function faqItemsForPage(
     }))
     .filter((faq) => faq.question && faq.answer);
 
-  return [...cmsFaqs, ...fallbackItems]
+  // Same rule as FaqAccordion: fallbacks are shown only when no CMS FAQ renders
+  // in this locale, so they may enter the FAQPage schema only then too. Merging
+  // both put Q&As in the JSON-LD that were never visible on the page (and
+  // near-duplicates of CMS questions, e.g. the home "right solution partner" pair).
+  const items = cmsFaqs.length ? cmsFaqs : fallbackItems;
+  return items
     .filter((faq, index, list) => list.findIndex((item) => item.question === faq.question) === index)
     .slice(0, limit);
 }

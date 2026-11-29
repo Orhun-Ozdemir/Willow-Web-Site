@@ -4289,14 +4289,14 @@ body[data-page="products"] .product-system-section::before {
   text-transform: uppercase;
 }
 
-.office-contact-card h3,
+.office-contact-card :is(h2, h3),
 .office-contact-card a,
 .office-contact-card p {
   position: relative;
   z-index: 1;
 }
 
-.office-contact-card h3 {
+.office-contact-card :is(h2, h3) {
   margin: 10px 0 4px;
   font-family: var(--font-display);
   font-size: clamp(1.3rem, 2vw, 1.72rem);

@@ -1,5 +1,6 @@
 ---
 import { localizeItem, resolveAsset, type Locale } from "@/lib/cms";
+import { usageImageDimensions } from "@/lib/image-metadata";
 
 interface Props {
   solution: any;
@@ -25,6 +26,8 @@ const image = s.image;
 const isImageObject = image && typeof image === "object";
 const imgAlt = s.alt || headline;
 const sizes = "(max-width:600px) 480px, (max-width:900px) 768px, 1200px";
+const imgSrc = image ? resolveAsset(isImageObject ? image.png || image.webp : image) : "";
+const imgDimensions = imgSrc ? usageImageDimensions(imgSrc) : undefined;
 
 // Products used → link badges
 const productsUsed = Array.isArray(s.productsUsed) ? s.productsUsed : [];
@@ -48,10 +51,10 @@ const productBadges = productsUsed
         <picture>
           {image.srcsetWebp && <source type="image/webp" srcset={image.srcsetWebp} sizes={sizes} />}
           {image.srcsetPng && <source type="image/png" srcset={image.srcsetPng} sizes={sizes} />}
-          <img src={resolveAsset(image.png || image.webp)} alt={imgAlt} loading="lazy" decoding="async" />
+          <img src={imgSrc} alt={imgAlt} width={imgDimensions?.width} height={imgDimensions?.height} loading="lazy" decoding="async" />
         </picture>
       ) : (
-        <img src={resolveAsset(image)} alt={imgAlt} loading="lazy" decoding="async" />
+        <img src={imgSrc} alt={imgAlt} width={imgDimensions?.width} height={imgDimensions?.height} loading="lazy" decoding="async" />
       )}
     </figure>
   )}

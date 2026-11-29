@@ -6,7 +6,7 @@ import FaqAccordion from "@/components/FaqAccordion.astro";
 import AIAnswerBlock from "@/components/AIAnswerBlock.astro";
 import SpecialDayEditorial from "@/components/SpecialDayEditorial.astro";
 import { loadContent } from "@/lib/content";
-import { pageSeo, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from "@/lib/seo";
+import { pageSeo, organizationWithOffices, WEBSITE_SCHEMA } from "@/lib/seo";
 import { flowNodesFromPageContent, industryLanesFromPageContent, pageButtonText, pageLocaleHref, pageText, resolveAsset, resolveLocale, serviceRailFromPageContent, type Locale } from "@/lib/cms";
 import { aiAnswerForPage, aiMetaForPage, appendSchemaNodes, fallbackFaqsForPage, faqItemsForPage, faqSchemaNode } from "@/lib/ai-search";
 import { PRODUCT_ICON_SVG } from "@/lib/product-model";
@@ -365,7 +365,8 @@ const industryLanes = cmsIndustryLanes.length > 0
 
 const homeSchema = appendSchemaNodes({
   "@context": "https://schema.org",
-  "@graph": [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA],
+  // Entity home: carry the same office addresses/phones as the contact page.
+  "@graph": [organizationWithOffices(companyFacts, locale), WEBSITE_SCHEMA],
 }, [faqSchemaNode(seoProps.canonical, homeFaqItems)]);
 ---
 

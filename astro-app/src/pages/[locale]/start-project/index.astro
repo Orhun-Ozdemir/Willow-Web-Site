@@ -7,8 +7,17 @@ import { loadContent } from "@/lib/content";
 import { pageSeo, webPageNode, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from "@/lib/seo";
 import { localizedValue, locales, resolveLocale, type Locale } from "@/lib/cms";
 import { aiAnswerForPage, aiMetaForPage, appendSchemaNodes, fallbackFaqsForPage, faqItemsForPage, faqSchemaNode } from "@/lib/ai-search";
+import { clientLogoDimensions, clientLogoSrcSet, clientLogoWebpSrc } from "@/lib/image-metadata";
 
 export const prerender = false;
+
+const TRUSTED_LOGOS = [
+  { file: "honeywell.png", name: "Honeywell" },
+  { file: "slb.png", name: "SLB" },
+  { file: "beko.png", name: "Beko" },
+  { file: "aero.png", name: "Aero Healthcare" },
+  { file: "cocacola.png", name: "Coca-Cola" },
+];
 
 const locale = resolveLocale(Astro.params.locale, Astro.url.pathname);
 const content = await loadContent();
@@ -174,11 +183,24 @@ const heroEyebrow = getVal("heroEyebrow");
         <div class="trusted-by-row reveal">
           <p class="trusted-by-label">{getLabel("trustedBy")}</p>
           <div class="trusted-by-logos" aria-label={getLabel("customerLogos")}>
-            <div class="trusted-logo"><img src={`${import.meta.env.BASE_URL}assets/client-logos/honeywell.png`} alt="Honeywell" loading="lazy" decoding="async" /></div>
-            <div class="trusted-logo"><img src={`${import.meta.env.BASE_URL}assets/client-logos/slb.png`} alt="SLB" loading="lazy" decoding="async" /></div>
-            <div class="trusted-logo"><img src={`${import.meta.env.BASE_URL}assets/client-logos/beko.png`} alt="Beko" loading="lazy" decoding="async" /></div>
-            <div class="trusted-logo"><img src={`${import.meta.env.BASE_URL}assets/client-logos/aero.png`} alt="Aero Healthcare" loading="lazy" decoding="async" /></div>
-            <div class="trusted-logo"><img src={`${import.meta.env.BASE_URL}assets/client-logos/cocacola.png`} alt="Coca-Cola" loading="lazy" decoding="async" /></div>
+            {TRUSTED_LOGOS.map(({ file, name }) => {
+              const logoSrc = `${import.meta.env.BASE_URL}assets/client-logos/${file}`;
+              const logoDimensions = clientLogoDimensions(logoSrc);
+              return (
+                <div class="trusted-logo">
+                  <img
+                    src={clientLogoWebpSrc(logoSrc)}
+                    srcset={clientLogoSrcSet(logoSrc)}
+                    sizes="160px"
+                    alt={name}
+                    width={logoDimensions?.width}
+                    height={logoDimensions?.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              );
+            })}
             <div class="trusted-logo trusted-logo-text"><strong>AT&amp;T</strong></div>
           </div>
         </div>

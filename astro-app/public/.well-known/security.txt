@@ -1,0 +1,4 @@
+Contact: mailto:info@willowsoft.co
+Expires: 2027-11-28T23:59:59.000Z
+Preferred-Languages: en, tr
+Canonical: https://www.willowsoft.co/.well-known/security.txt
