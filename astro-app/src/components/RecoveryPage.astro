@@ -1,0 +1,265 @@
+---
+interface ActionLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  code: string;
+  heading: string;
+  body: string;
+  primary: ActionLink;
+  secondary?: ActionLink;
+  links?: ActionLink[];
+  pathLabel?: string;
+  currentPath?: string;
+  navigationLabel?: string;
+  standalone?: boolean;
+}
+
+const {
+  code,
+  heading,
+  body,
+  primary,
+  secondary,
+  links = [],
+  pathLabel,
+  currentPath,
+  navigationLabel,
+  standalone = false,
+} = Astro.props;
+---
+
+{standalone && (
+  <a class="recovery-brand" href={primary.href} aria-label="Willow Software">
+    <img src="/assets/willow-mark-64.webp" width="38" height="38" alt="" />
+    <span><strong>WILLOW SOFTWARE</strong><small>Embedded systems &amp; industrial IoT</small></span>
+  </a>
+)}
+
+<main id="main-content" class:list={["recovery-page", { "is-standalone": standalone }]}>
+  <section class="recovery-surface" aria-labelledby="recovery-heading">
+    <div class="recovery-copy">
+      <div class="recovery-code" aria-label={`Error ${code}`}>{code}</div>
+      <h1 id="recovery-heading">{heading}</h1>
+      <p class="recovery-body">{body}</p>
+
+      <div class="recovery-actions">
+        <a class="recovery-primary" href={primary.href}>
+          <span>{primary.label}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+        </a>
+        {secondary && (
+          <a class="recovery-secondary" href={secondary.href}>
+            <span>{secondary.label}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+          </a>
+        )}
+      </div>
+
+      {pathLabel && currentPath && (
+        <div class="recovery-path">
+          <span>{pathLabel}</span>
+          <code dir="ltr" title={currentPath}>{currentPath}</code>
+        </div>
+      )}
+    </div>
+
+    <div class="recovery-signal" aria-hidden="true">
+      <div class="signal-label">WILLOW / SYSTEM</div>
+      <svg viewBox="0 0 560 420" role="presentation">
+        <path class="signal-guide" d="M54 210H506" />
+        <path class="signal-live" d="M54 210H214" />
+        <path class="signal-lost" d="M346 210H506" />
+        <circle class="signal-node" cx="54" cy="210" r="12" />
+        <circle class="signal-node" cx="150" cy="210" r="7" />
+        <circle class="signal-node" cx="410" cy="210" r="7" />
+        <circle class="signal-node" cx="506" cy="210" r="12" />
+        <path class="signal-break" d="m249 174 31 36-31 36m62-72-31 36 31 36" />
+        <path class="signal-branch" d="M150 210v-74h73" />
+        <path class="signal-branch" d="M410 210v74h-73" />
+        <circle class="signal-terminal" cx="223" cy="136" r="5" />
+        <circle class="signal-terminal" cx="337" cy="284" r="5" />
+      </svg>
+      <div class="signal-code">{code}</div>
+    </div>
+
+    {links.length > 0 && (
+      <nav class="recovery-nav" aria-label={navigationLabel || "Quick links"}>
+        {navigationLabel && <span>{navigationLabel}</span>}
+        <div>
+          {links.map((link) => (
+            <a href={link.href}>{link.label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg></a>
+          ))}
+        </div>
+      </nav>
+    )}
+  </section>
+</main>
+
+<style>
+  .recovery-brand {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 28px;
+    inset-inline-start: max(28px, calc((100vw - 1180px) / 2));
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #131b2e;
+  }
+
+  .recovery-brand img { width: 38px; height: 38px; object-fit: contain; }
+  .recovery-brand strong { display: block; font: 800 .82rem/1.1 var(--font-display, sans-serif); letter-spacing: .025em; }
+  .recovery-brand small { display: block; margin-block-start: 3px; color: #606679; font: 600 .65rem/1.2 var(--font-body, sans-serif); }
+
+  .recovery-page {
+    min-height: min(830px, 100svh);
+    padding: calc(var(--nav-height, 62px) + var(--site-header-pad-y, 14px) + 54px) 24px 56px;
+    display: grid;
+    place-items: center;
+    background: #f7f6fc;
+    color: #131b2e;
+  }
+
+  .recovery-page.is-standalone { min-height: 100svh; padding-block-start: 104px; }
+
+  .recovery-surface {
+    width: min(1180px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 22px 60px rgba(19, 27, 46, .11);
+  }
+
+  .recovery-copy {
+    min-width: 0;
+    padding: clamp(42px, 7vw, 82px);
+    align-self: center;
+  }
+
+  .recovery-code {
+    margin-block-end: 20px;
+    color: #263b97;
+    font: 850 clamp(3.6rem, 8vw, 6rem)/.8 var(--font-display, sans-serif);
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    max-width: 12ch;
+    margin: 0;
+    color: #111a35;
+    font: 800 clamp(2.2rem, 4.2vw, 4.35rem)/.98 var(--font-display, sans-serif);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+
+  .recovery-body {
+    max-width: 54ch;
+    margin: 24px 0 0;
+    color: #555d70;
+    font: 500 1.05rem/1.7 var(--font-body, sans-serif);
+  }
+
+  .recovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-block-start: 34px; }
+  .recovery-primary,
+  .recovery-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; font: 750 .92rem/1 var(--font-body, sans-serif); transition: transform 180ms ease, background-color 180ms ease, color 180ms ease; }
+  .recovery-primary { padding-inline: 22px; border-radius: 10px; background: #132175; color: #fff; box-shadow: 0 9px 20px rgba(19, 33, 117, .18); }
+  .recovery-secondary { color: #25346f; text-decoration: underline; text-decoration-color: rgba(37, 52, 111, .28); text-underline-offset: 5px; }
+  .recovery-primary:hover,
+  .recovery-secondary:hover { transform: translateY(-2px); }
+  .recovery-primary:hover { background: #0b175f; }
+  .recovery-secondary:hover { color: #132175; text-decoration-color: currentColor; }
+  .recovery-primary:focus-visible,
+  .recovery-secondary:focus-visible,
+  .recovery-nav a:focus-visible,
+  .recovery-brand:focus-visible { outline: 3px solid #1aa3c4; outline-offset: 4px; }
+  .recovery-primary svg,
+  .recovery-secondary svg,
+  .recovery-nav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .recovery-path { min-width: 0; margin-block-start: 38px; padding-block-start: 20px; border-block-start: 1px solid #e4e6ef; }
+  .recovery-path span { display: block; margin-block-end: 7px; color: #777e90; font: 750 .7rem/1 var(--font-body, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+  .recovery-path code { display: block; overflow: hidden; color: #555d70; font: 600 .82rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; text-overflow: ellipsis; white-space: nowrap; }
+
+  .recovery-signal {
+    position: relative;
+    min-height: 520px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #101936;
+    color: #fff;
+  }
+
+  .recovery-signal::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(70, 96, 197, .16), transparent 48%, rgba(26, 163, 196, .09));
+    content: "";
+  }
+
+  .signal-label { position: absolute; inset-block-start: 28px; inset-inline-start: 30px; color: #8e9fdc; font: 800 .66rem/1 var(--font-body, sans-serif); letter-spacing: .18em; }
+  .recovery-signal svg { position: relative; width: min(96%, 560px); height: auto; }
+  .signal-guide { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 2; stroke-dasharray: 5 9; }
+  .signal-live { fill: none; stroke: #55c2db; stroke-width: 3; }
+  .signal-lost { fill: none; stroke: #6e7fca; stroke-width: 3; }
+  .signal-node { fill: #101936; stroke: #55c2db; stroke-width: 3; }
+  .signal-break { fill: none; stroke: #e2a24a; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .signal-branch { fill: none; stroke: rgba(135, 154, 224, .48); stroke-width: 2; }
+  .signal-terminal { fill: #8298de; }
+  .signal-code { position: absolute; inset-inline-end: 28px; inset-block-end: 18px; color: rgba(255,255,255,.055); font: 850 clamp(6rem, 14vw, 11rem)/.8 var(--font-display, sans-serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+
+  .recovery-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px clamp(28px, 5vw, 64px);
+    border-block-start: 1px solid #e4e6ef;
+    background: #f9f9fc;
+  }
+
+  .recovery-nav > span { color: #747b8d; font: 750 .72rem/1 var(--font-body, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+  .recovery-nav > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 14px 26px; }
+  .recovery-nav a { display: inline-flex; align-items: center; gap: 7px; color: #25346f; font: 700 .84rem/1.3 var(--font-body, sans-serif); }
+  .recovery-nav a:hover { color: #0e687e; }
+
+  @media (max-width: 820px) {
+    .recovery-page { padding-inline: 16px; padding-block-end: 32px; }
+    .recovery-surface { grid-template-columns: 1fr; }
+    .recovery-copy { padding: 44px 30px 46px; }
+    .recovery-signal { min-height: 290px; }
+    .recovery-signal svg { width: min(92%, 480px); }
+    .signal-code { font-size: 7rem; }
+    .recovery-nav { align-items: flex-start; flex-direction: column; }
+    .recovery-nav > div { justify-content: flex-start; }
+  }
+
+  @media (max-width: 520px) {
+    .recovery-brand { inset-block-start: 20px; inset-inline: 20px auto; }
+    .recovery-page { padding-block-start: calc(var(--nav-height-mobile, 54px) + var(--site-header-pad-y, 14px) + 48px); }
+    .recovery-page.is-standalone { padding-block-start: 92px; }
+    .recovery-copy { padding: 38px 24px 40px; }
+    h1 { font-size: 2.25rem; }
+    .recovery-body { font-size: 1rem; }
+    .recovery-actions { align-items: stretch; flex-direction: column; }
+    .recovery-primary,
+    .recovery-secondary { width: 100%; }
+    .recovery-secondary { min-height: 42px; }
+    .recovery-signal { min-height: 240px; }
+    .signal-label { inset-block-start: 22px; inset-inline-start: 22px; }
+    .recovery-nav { padding: 22px 24px 26px; }
+    .recovery-nav > div { display: grid; width: 100%; gap: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .recovery-primary,
+    .recovery-secondary { transition: none; }
+  }
+</style>

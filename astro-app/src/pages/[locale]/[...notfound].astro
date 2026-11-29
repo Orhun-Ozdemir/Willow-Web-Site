@@ -1,5 +1,6 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
+import RecoveryPage from "@/components/RecoveryPage.astro";
 import { resolveLocale, type Locale } from "@/lib/cms";
 
 export const prerender = false;
@@ -12,31 +13,34 @@ Astro.response.status = 404;
 Astro.response.statusText = "Not Found";
 Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
-type Copy = { title: string; heading: string; body: string; home: string; products: string; contact: string };
+type Copy = { title: string; heading: string; body: string; home: string; products: string; solutions: string; guides: string; contact: string; path: string; navigation: string };
 const COPY: Record<Locale, Copy> = {
-  en: { title: "Page not found", heading: "This page could not be found", body: "The page you are looking for may have been moved or no longer exists.", home: "Back to home", products: "Browse products", contact: "Contact us" },
-  tr: { title: "Sayfa bulunamadı", heading: "Bu sayfa bulunamadı", body: "Aradığınız sayfa taşınmış veya artık mevcut olmayabilir.", home: "Ana sayfaya dön", products: "Ürünlere göz at", contact: "Bize ulaşın" },
-  de: { title: "Seite nicht gefunden", heading: "Diese Seite wurde nicht gefunden", body: "Die gesuchte Seite wurde möglicherweise verschoben oder existiert nicht mehr.", home: "Zur Startseite", products: "Produkte ansehen", contact: "Kontakt" },
-  fr: { title: "Page introuvable", heading: "Cette page est introuvable", body: "La page que vous cherchez a peut-être été déplacée ou n'existe plus.", home: "Retour à l'accueil", products: "Voir les produits", contact: "Nous contacter" },
-  es: { title: "Página no encontrada", heading: "No se encontró esta página", body: "La página que buscas puede haberse movido o ya no existe.", home: "Volver al inicio", products: "Ver productos", contact: "Contáctanos" },
-  it: { title: "Pagina non trovata", heading: "Impossibile trovare questa pagina", body: "La pagina che cerchi potrebbe essere stata spostata o non esistere più.", home: "Torna alla home", products: "Vedi i prodotti", contact: "Contattaci" },
-  ar: { title: "الصفحة غير موجودة", heading: "تعذّر العثور على هذه الصفحة", body: "قد تكون الصفحة التي تبحث عنها قد نُقلت أو لم تعد موجودة.", home: "العودة إلى الرئيسية", products: "تصفح المنتجات", contact: "تواصل معنا" },
-  ja: { title: "ページが見つかりません", heading: "このページは見つかりませんでした", body: "お探しのページは移動されたか、存在しない可能性があります。", home: "ホームに戻る", products: "製品を見る", contact: "お問い合わせ" },
+  en: { title: "Page not found", heading: "We lost the signal to this page", body: "The address may have changed or the page may no longer exist. Choose a reliable route below to continue.", home: "Back to home", products: "Browse products", solutions: "Solutions", guides: "Technical guides", contact: "Contact us", path: "Requested address", navigation: "Continue exploring" },
+  tr: { title: "Sayfa bulunamadı", heading: "Bu sayfaya giden sinyal kesildi", body: "Adres değişmiş veya sayfa artık mevcut olmayabilir. Devam etmek için aşağıdaki güvenli rotalardan birini seçin.", home: "Ana sayfaya dön", products: "Ürünlere göz at", solutions: "Çözümler", guides: "Teknik rehberler", contact: "Bize ulaşın", path: "Aranan adres", navigation: "Keşfetmeye devam edin" },
+  de: { title: "Seite nicht gefunden", heading: "Das Signal zu dieser Seite ist abgebrochen", body: "Die Adresse wurde möglicherweise geändert oder die Seite existiert nicht mehr. Wählen Sie unten einen sicheren Weg, um fortzufahren.", home: "Zur Startseite", products: "Produkte ansehen", solutions: "Lösungen", guides: "Technische Leitfäden", contact: "Kontakt", path: "Angeforderte Adresse", navigation: "Weiter entdecken" },
+  fr: { title: "Page introuvable", heading: "Le signal vers cette page est interrompu", body: "L’adresse a peut-être changé ou la page n’existe plus. Choisissez ci-dessous un chemin fiable pour continuer.", home: "Retour à l’accueil", products: "Voir les produits", solutions: "Solutions", guides: "Guides techniques", contact: "Nous contacter", path: "Adresse demandée", navigation: "Continuer l’exploration" },
+  es: { title: "Página no encontrada", heading: "Se perdió la señal hacia esta página", body: "La dirección puede haber cambiado o la página ya no existe. Elige una ruta segura para continuar.", home: "Volver al inicio", products: "Ver productos", solutions: "Soluciones", guides: "Guías técnicas", contact: "Contáctanos", path: "Dirección solicitada", navigation: "Seguir explorando" },
+  it: { title: "Pagina non trovata", heading: "Il segnale verso questa pagina si è interrotto", body: "L’indirizzo potrebbe essere cambiato o la pagina potrebbe non esistere più. Scegli un percorso affidabile per continuare.", home: "Torna alla home", products: "Vedi i prodotti", solutions: "Soluzioni", guides: "Guide tecniche", contact: "Contattaci", path: "Indirizzo richiesto", navigation: "Continua a esplorare" },
+  ar: { title: "الصفحة غير موجودة", heading: "انقطعت الإشارة المؤدية إلى هذه الصفحة", body: "ربما تغيّر العنوان أو لم تعد الصفحة موجودة. اختر مسارًا موثوقًا أدناه للمتابعة.", home: "العودة إلى الرئيسية", products: "تصفح المنتجات", solutions: "الحلول", guides: "الأدلة الفنية", contact: "تواصل معنا", path: "العنوان المطلوب", navigation: "متابعة الاستكشاف" },
+  ja: { title: "ページが見つかりません", heading: "このページへの信号が途切れました", body: "アドレスが変更されたか、ページが存在しない可能性があります。以下から次のページをお選びください。", home: "ホームに戻る", products: "製品を見る", solutions: "ソリューション", guides: "技術ガイド", contact: "お問い合わせ", path: "リクエストされたアドレス", navigation: "引き続き見る" },
 };
 const t = COPY[locale] || COPY.en;
 ---
 
-<PageLayout title={`404 — ${t.title} | Willow Software`} description={t.body} locale={locale} noindex={true}>
-  <main id="main-content" class="flex flex-1 items-center justify-center px-6 py-24">
-    <div class="mx-auto max-w-xl text-center">
-      <p class="text-7xl font-black tracking-tight text-[#132175]">404</p>
-      <h1 class="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">{t.heading}</h1>
-      <p class="mt-3 text-base text-gray-600">{t.body}</p>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href={`/${locale}`} class="rounded-full bg-[#132175] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0e1a5c]">{t.home}</a>
-        <a href={`/${locale}/products`} class="rounded-full border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-800 transition hover:border-[#132175] hover:text-[#132175]">{t.products}</a>
-        <a href={`/${locale}/contact`} class="rounded-full border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-800 transition hover:border-[#132175] hover:text-[#132175]">{t.contact}</a>
-      </div>
-    </div>
-  </main>
+<PageLayout title={`404 — ${t.title} | Willow Software`} description={t.body} locale={locale} dataPage="not-found" noindex={true} nofollow={true}>
+  <RecoveryPage
+    code="404"
+    heading={t.heading}
+    body={t.body}
+    primary={{ label: t.home, href: `/${locale}` }}
+    secondary={{ label: t.products, href: `/${locale}/products` }}
+    pathLabel={t.path}
+    currentPath={Astro.url.pathname}
+    navigationLabel={t.navigation}
+    links={[
+      { label: t.solutions, href: `/${locale}/solutions` },
+      { label: t.guides, href: `/${locale}/guides` },
+      { label: t.contact, href: `/${locale}/contact` },
+    ]}
+  />
 </PageLayout>

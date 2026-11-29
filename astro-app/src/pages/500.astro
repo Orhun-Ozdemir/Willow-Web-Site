@@ -1,0 +1,52 @@
+---
+import RecoveryPage from "@/components/RecoveryPage.astro";
+import { resolveLocale, type Locale } from "@/lib/cms";
+import "@/styles/globals.css";
+
+export const prerender = false;
+
+const locale = resolveLocale(undefined, Astro.url.pathname);
+const dir = locale === "ar" ? "rtl" : "ltr";
+Astro.response.status = 500;
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("Cache-Control", "no-store");
+
+type Copy = { title: string; heading: string; body: string; home: string; retry: string; contact: string; path: string; navigation: string };
+const COPY: Record<Locale, Copy> = {
+  en: { title: "Temporary system error", heading: "The connection could not be completed", body: "A temporary system error interrupted this request. You can try again or return to the home page.", home: "Back to home", retry: "Try this page again", contact: "Contact us", path: "Interrupted address", navigation: "Need another route?" },
+  tr: { title: "Geçici sistem hatası", heading: "Bağlantı tamamlanamadı", body: "Geçici bir sistem hatası bu isteği yarıda kesti. Tekrar deneyebilir veya ana sayfaya dönebilirsiniz.", home: "Ana sayfaya dön", retry: "Sayfayı tekrar dene", contact: "Bize ulaşın", path: "Kesilen adres", navigation: "Başka bir yol mu gerekiyor?" },
+  de: { title: "Temporärer Systemfehler", heading: "Die Verbindung konnte nicht abgeschlossen werden", body: "Ein temporärer Systemfehler hat diese Anfrage unterbrochen. Versuchen Sie es erneut oder kehren Sie zur Startseite zurück.", home: "Zur Startseite", retry: "Seite erneut versuchen", contact: "Kontakt", path: "Unterbrochene Adresse", navigation: "Benötigen Sie einen anderen Weg?" },
+  fr: { title: "Erreur système temporaire", heading: "La connexion n’a pas pu aboutir", body: "Une erreur système temporaire a interrompu cette demande. Réessayez ou revenez à l’accueil.", home: "Retour à l’accueil", retry: "Réessayer cette page", contact: "Nous contacter", path: "Adresse interrompue", navigation: "Besoin d’un autre chemin ?" },
+  es: { title: "Error temporal del sistema", heading: "No se pudo completar la conexión", body: "Un error temporal interrumpió esta solicitud. Inténtalo de nuevo o vuelve al inicio.", home: "Volver al inicio", retry: "Volver a intentarlo", contact: "Contáctanos", path: "Dirección interrumpida", navigation: "¿Necesitas otra ruta?" },
+  it: { title: "Errore temporaneo di sistema", heading: "Impossibile completare la connessione", body: "Un errore temporaneo ha interrotto la richiesta. Riprova oppure torna alla home.", home: "Torna alla home", retry: "Riprova questa pagina", contact: "Contattaci", path: "Indirizzo interrotto", navigation: "Serve un altro percorso?" },
+  ar: { title: "خطأ مؤقت في النظام", heading: "تعذّر إكمال الاتصال", body: "أوقف خطأ مؤقت في النظام هذا الطلب. يمكنك المحاولة مجددًا أو العودة إلى الصفحة الرئيسية.", home: "العودة إلى الرئيسية", retry: "إعادة المحاولة", contact: "تواصل معنا", path: "العنوان المتوقف", navigation: "هل تحتاج إلى مسار آخر؟" },
+  ja: { title: "一時的なシステムエラー", heading: "接続を完了できませんでした", body: "一時的なシステムエラーにより処理が中断されました。再試行するか、ホームへお戻りください。", home: "ホームに戻る", retry: "このページを再試行", contact: "お問い合わせ", path: "中断されたアドレス", navigation: "別の方法をお探しですか？" },
+};
+const t = COPY[locale] || COPY.en;
+---
+
+<!doctype html>
+<html lang={locale} dir={dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#132175" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon.png" />
+    <title>500 — {t.title} | Willow Software</title>
+  </head>
+  <body data-page="system-error">
+    <RecoveryPage
+      code="500"
+      heading={t.heading}
+      body={t.body}
+      primary={{ label: t.home, href: `/${locale}` }}
+      secondary={{ label: t.retry, href: Astro.url.pathname }}
+      pathLabel={t.path}
+      currentPath={Astro.url.pathname}
+      navigationLabel={t.navigation}
+      links={[{ label: t.contact, href: `/${locale}/contact` }]}
+      standalone={true}
+    />
+  </body>
+</html>
