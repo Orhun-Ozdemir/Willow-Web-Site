@@ -180,6 +180,12 @@ const settingsText = settingsCopy[locale] || settingsCopy.en;
         current = {
           createdAt: now,
           landingPage: location.pathname,
+          entryReferrer: (function () {
+            try {
+              var referrer = new URL(document.referrer || "");
+              return referrer.origin !== location.origin ? (referrer.origin + referrer.pathname).slice(0, 500) : "";
+            } catch { return ""; }
+          })(),
           utmSource: (params.get("utm_source") || "").slice(0, 160),
           utmMedium: (params.get("utm_medium") || "").slice(0, 160),
           utmCampaign: (params.get("utm_campaign") || "").slice(0, 200),

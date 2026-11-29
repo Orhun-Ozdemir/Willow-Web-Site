@@ -31,6 +31,11 @@ const METADATA_KEYS = new Set([
   "scrollDepth", "formId", "productSlug", "errorType",
 ]);
 
+const INTERNAL_HOSTS = new Set(["willowsoft.co", "www.willowsoft.co"]);
+const SEARCH_HOSTS = ["google.", "bing.com", "yahoo.", "yandex.", "duckduckgo.com", "baidu.com", "ecosia.org"];
+const SOCIAL_HOSTS = ["linkedin.com", "instagram.com", "facebook.com", "t.co", "twitter.com", "youtube.com", "pinterest.com", "reddit.com"];
+const AI_HOSTS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", "copilot.microsoft.com", "claude.ai", "gemini.google.com"];
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -145,6 +150,43 @@ function countBy(events: any[], selector: (event: any) => string, limit = 8) {
     .map(([label, count]) => ({ label, count }));
 }
 
+function hostname(value: unknown): string {
+  try { return new URL(String(value || "")).hostname.toLowerCase().replace(/^www\./, ""); }
+  catch { return ""; }
+}
+
+function externalReferrer(event: any): string {
+  const candidate = event.entry_referrer || event.referrer || "";
+  const host = hostname(candidate);
+  return host && !INTERNAL_HOSTS.has(host) ? candidate : "";
+}
+
+function acquisitionSource(event: any): string {
+  const source = String(event.utm_source || "").trim();
+  if (source) return source;
+  return hostname(externalReferrer(event)) || "Direct";
+}
+
+function acquisitionChannel(event: any): string {
+  const medium = String(event.utm_medium || "").toLowerCase().trim();
+  const source = String(event.utm_source || "").toLowerCase().trim();
+  const referrerHost = hostname(externalReferrer(event));
+  const matches = (hosts: string[]) => hosts.some((host) => referrerHost === host || referrerHost.endsWith(`.${host}`) || referrerHost.includes(host));
+
+  if (/cpc|ppc|paid.?search|sem/.test(medium)) return "Paid Search";
+  if (/paid.?social|social.?paid/.test(medium)) return "Paid Social";
+  if (/email|newsletter/.test(medium)) return "Email";
+  if (/display|banner|cpm|programmatic/.test(medium)) return "Display";
+  if (/affiliate/.test(medium)) return "Affiliate";
+  if (/organic/.test(medium) && /social/.test(source || medium)) return "Organic Social";
+  if (matches(AI_HOSTS) || AI_HOSTS.some((host) => source.includes(host.split(".")[0]))) return "AI Assistants";
+  if (matches(SEARCH_HOSTS)) return "Organic Search";
+  if (matches(SOCIAL_HOSTS) || medium === "social") return "Organic Social";
+  if (medium || source) return "Campaign";
+  if (referrerHost) return "Referral";
+  return "Direct";
+}
+
 function summarizeEvents(events: any[], range: string) {
   const pageViews = events.filter((event) => event.event_type === "page_view");
   const engagements = events.filter((event) => event.event_type === "page_engagement" && Number(event.duration_ms) > 0);
@@ -168,12 +210,14 @@ function summarizeEvents(events: any[], range: string) {
   const returningVisitors = [...visitorSessions.values()].filter((ids) => ids.size > 1).length;
   const bouncedSessions = [...sessions.values()].filter((session) => session.pages <= 1).length;
   const engagementByPageSession = new Map<string, { path: string; durationMs: number }>();
+  const engagementBySession = new Map<string, number>();
   engagements.forEach((event) => {
     const path = event.path || "/";
     const key = `${event.session_id || event.visitor_id || "anonymous"}:${path}`;
     const current = engagementByPageSession.get(key) || { path, durationMs: 0 };
     current.durationMs += Number(event.duration_ms || 0);
     engagementByPageSession.set(key, current);
+    if (event.session_id) engagementBySession.set(event.session_id, (engagementBySession.get(event.session_id) || 0) + Number(event.duration_ms || 0));
   });
   const engagementSessions = [...engagementByPageSession.values()];
   const averageEngagementMs = engagementSessions.length
@@ -191,6 +235,85 @@ function summarizeEvents(events: any[], range: string) {
   });
   const conversionEvents = events.filter((event) => /_form_submit$/.test(event.event_type));
   const conversionSessions = new Set(conversionEvents.map((event) => event.session_id).filter(Boolean)).size;
+  const conversionSessionIds = new Set(conversionEvents.map((event) => event.session_id).filter(Boolean));
+
+  const chronologicalPageViews = [...pageViews].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+  const sessionJourneys = new Map<string, {
+    sessionId: string;
+    visitorId: string;
+    paths: string[];
+    startedAt: string;
+    endedAt: string;
+    country: string;
+    city: string;
+    region: string;
+    deviceType: string;
+    browser: string;
+    source: string;
+    channel: string;
+    campaign: string;
+  }>();
+
+  chronologicalPageViews.forEach((event) => {
+    if (!event.session_id) return;
+    const path = event.path || "/";
+    const current = sessionJourneys.get(event.session_id) || {
+      sessionId: event.session_id,
+      visitorId: event.visitor_id || "",
+      paths: [],
+      startedAt: event.created_at,
+      endedAt: event.created_at,
+      country: event.country || "",
+      city: event.city || "",
+      region: event.region || "",
+      deviceType: event.device_type || "",
+      browser: event.browser || "",
+      source: acquisitionSource(event),
+      channel: acquisitionChannel(event),
+      campaign: event.utm_campaign || "",
+    };
+    if (current.paths.at(-1) !== path) current.paths.push(path);
+    current.endedAt = event.created_at;
+    current.country ||= event.country || "";
+    current.city ||= event.city || "";
+    current.region ||= event.region || "";
+    sessionJourneys.set(event.session_id, current);
+  });
+
+  const journeyRows = [...sessionJourneys.values()];
+  const geoKnownViews = pageViews.filter((event) => Boolean(event.country)).length;
+  const locationMap = new Map<string, { countryCode: string; pageViews: number; visitors: Set<string>; sessions: Set<string>; conversions: Set<string> }>();
+  pageViews.forEach((event) => {
+    const countryCode = event.country || "unknown";
+    const row = locationMap.get(countryCode) || { countryCode, pageViews: 0, visitors: new Set<string>(), sessions: new Set<string>(), conversions: new Set<string>() };
+    row.pageViews += 1;
+    if (event.visitor_id) row.visitors.add(event.visitor_id);
+    if (event.session_id) {
+      row.sessions.add(event.session_id);
+      if (conversionSessionIds.has(event.session_id)) row.conversions.add(event.session_id);
+    }
+    locationMap.set(countryCode, row);
+  });
+
+  const sourcePerformanceMap = new Map<string, { source: string; channel: string; sessions: Set<string>; visitors: Set<string>; conversions: Set<string>; landingPages: Map<string, number> }>();
+  journeyRows.forEach((journey) => {
+    const key = `${journey.channel}:${journey.source}`;
+    const row = sourcePerformanceMap.get(key) || { source: journey.source, channel: journey.channel, sessions: new Set<string>(), visitors: new Set<string>(), conversions: new Set<string>(), landingPages: new Map<string, number>() };
+    row.sessions.add(journey.sessionId);
+    if (journey.visitorId) row.visitors.add(journey.visitorId);
+    if (conversionSessionIds.has(journey.sessionId)) row.conversions.add(journey.sessionId);
+    const landing = journey.paths[0] || "/";
+    row.landingPages.set(landing, (row.landingPages.get(landing) || 0) + 1);
+    sourcePerformanceMap.set(key, row);
+  });
+
+  const distinctSessionsFor = (eventTypes: string[]) => new Set(events.filter((event) => eventTypes.includes(event.event_type)).map((event) => event.session_id).filter(Boolean)).size;
+  const funnel = [
+    { key: "visit", label: "Site ziyareti", sessions: journeyRows.length },
+    { key: "product", label: "Ürün ilgisi", sessions: distinctSessionsFor(["product_view", "product_card_click"]) },
+    { key: "form_start", label: "Form başlangıcı", sessions: distinctSessionsFor(["contact_form_start", "start_project_form_start"]) },
+    { key: "form_submit", label: "Form gönderimi", sessions: conversionSessions },
+  ];
 
   const dailyMap = new Map<string, { pageViews: number; visitors: Set<string>; conversions: number }>();
   events.forEach((event) => {
@@ -231,17 +354,57 @@ function summarizeEvents(events: any[], range: string) {
     conversions: conversionEvents.length,
     conversionRate: sessionIds.size ? Number(((conversionSessions / sessionIds.size) * 100).toFixed(1)) : 0,
     topPages: countBy(pageViews, (event) => event.path, 10),
-    topCountries: countBy(pageViews, (event) => event.country, 10),
+    topCountries: countBy(pageViews, (event) => event.country || "unknown", 10),
     topCities: countBy(pageViews, (event) => [event.city, event.country].filter(Boolean).join(", "), 10),
-    topReferrers: countBy(pageViews, (event) => {
-      if (!event.referrer) return "Direct";
-      try { return new URL(event.referrer).hostname.replace(/^www\./, ""); } catch { return "Direct"; }
-    }, 10),
+    topReferrers: countBy(journeyRows, (journey) => journey.source, 10),
+    topChannels: countBy(journeyRows, (journey) => journey.channel, 10),
+    topCampaigns: countBy(journeyRows.filter((journey) => journey.campaign), (journey) => journey.campaign, 10),
+    landingPages: countBy(journeyRows, (journey) => journey.paths[0] || "/", 10),
+    exitPages: countBy(journeyRows, (journey) => journey.paths.at(-1) || "/", 10),
+    topJourneys: countBy(journeyRows.filter((journey) => journey.paths.length > 1), (journey) => journey.paths.slice(0, 5).join(" → "), 10),
     topDevices: countBy(pageViews, (event) => event.device_type || "unknown", 6),
     topBrowsers: countBy(pageViews, (event) => event.browser || "unknown", 8),
     topEvents: countBy(events, (event) => event.event_type, 12),
     aiProductLandingPages: countBy(aiProductViews, (event) => event.path, 15),
     topProducts: countBy(events.filter((event) => event.event_type === "product_view"), (event) => event.metadata?.productSlug || event.path, 10),
+    geoCoverageRate: pageViews.length ? Math.round((geoKnownViews / pageViews.length) * 100) : 0,
+    locations: [...locationMap.values()]
+      .map((row) => ({ countryCode: row.countryCode, pageViews: row.pageViews, visitors: row.visitors.size, sessions: row.sessions.size, conversions: row.conversions.size }))
+      .sort((a, b) => b.sessions - a.sessions || b.pageViews - a.pageViews)
+      .slice(0, 20),
+    sourcePerformance: [...sourcePerformanceMap.values()]
+      .map((row) => ({
+        source: row.source,
+        channel: row.channel,
+        sessions: row.sessions.size,
+        visitors: row.visitors.size,
+        conversions: row.conversions.size,
+        conversionRate: row.sessions.size ? Number(((row.conversions.size / row.sessions.size) * 100).toFixed(1)) : 0,
+        topLandingPage: [...row.landingPages.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "/",
+      }))
+      .sort((a, b) => b.sessions - a.sessions || b.conversions - a.conversions)
+      .slice(0, 20),
+    funnel,
+    journeys: journeyRows
+      .sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt)))
+      .slice(0, 30)
+      .map((journey, index) => ({
+        id: `session-${index + 1}`,
+        paths: journey.paths.slice(0, 8),
+        extraSteps: Math.max(0, journey.paths.length - 8),
+        startedAt: journey.startedAt,
+        endedAt: journey.endedAt,
+        durationMs: Math.max(engagementBySession.get(journey.sessionId) || 0, new Date(journey.endedAt).getTime() - new Date(journey.startedAt).getTime(), 0),
+        country: journey.country,
+        city: journey.city,
+        region: journey.region,
+        deviceType: journey.deviceType,
+        browser: journey.browser,
+        source: journey.source,
+        channel: journey.channel,
+        campaign: journey.campaign,
+        converted: conversionSessionIds.has(journey.sessionId),
+      })),
     pagePerformance: [...pagePerformanceMap.entries()]
       .map(([path, row]) => ({
         path,
@@ -270,6 +433,8 @@ function mapEvent(event: any) {
     title: event.title,
     locale: event.locale,
     referrer: event.referrer,
+    source: acquisitionSource(event),
+    channel: acquisitionChannel(event),
     country: event.country,
     city: event.city,
     region: event.region,
@@ -297,6 +462,7 @@ function normalizeEvent(event: any) {
     utm_source: event.utm_source || analytics.utmSource || "",
     utm_medium: event.utm_medium || analytics.utmMedium || "",
     utm_campaign: event.utm_campaign || analytics.utmCampaign || "",
+    entry_referrer: event.entry_referrer || analytics.entryReferrer || "",
   };
 }
 
@@ -372,6 +538,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     browser: device.browser,
     operatingSystem: device.operatingSystem,
     landingPage: cleanPath(attribution.landingPage || body.path),
+    entryReferrer: cleanExternalUrl(attribution.entryReferrer),
     utmSource: cleanText(attribution.utmSource, 160),
     utmMedium: cleanText(attribution.utmMedium, 160),
     utmCampaign: cleanText(attribution.utmCampaign, 200),
