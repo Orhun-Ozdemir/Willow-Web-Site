@@ -260,7 +260,7 @@ function summarizeEvents(events: any[], range: string) {
     const current = sessionJourneys.get(event.session_id) || {
       sessionId: event.session_id,
       visitorId: event.visitor_id || "",
-      paths: [],
+      paths: [] as string[],
       startedAt: event.created_at,
       endedAt: event.created_at,
       country: event.country || "",
